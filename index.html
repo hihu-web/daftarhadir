@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daftar Hadir Online</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: Arial, sans-serif;
+      background: #ffffff;
+      color: #263445;
+    }
+
+    .container {
+      max-width: 440px;
+      margin: 35px auto;
+    }
+
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,.06);
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo {
+      width: 60px;
+      height: 60px;
+      background: #e8f1ff;
+      color: #2463c7;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      margin: auto auto 15px;
+    }
+
+    h2, h3, h4 {
+      margin: 0 0 8px;
+    }
+
+    h2 {
+      font-size: 23px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #8490a0;
+      line-height: 1.5;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 9px;
+    }
+
+    .autocomplete-wrapper {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px;
+      border: 1px solid #dce2eb;
+      border-radius: 10px;
+      outline: none;
+      font-size: 16px;
+      margin-bottom: 0;
+    }
+
+    input:focus {
+      border-color: #3778db;
+    }
+
+    .suggestions-list {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border: 1px solid #dce2eb;
+      border-top: none;
+      border-radius: 0 0 10px 10px;
+      max-height: 210px;
+      overflow-y: auto;
+      z-index: 50;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+      display: none;
+    }
+
+    .suggestion-item {
+      padding: 12px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      border-bottom: 1px solid #f1f4f8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .suggestion-item:last-child {
+      border-bottom: none;
+    }
+
+    .suggestion-item:hover {
+      background: #f0f6ff;
+      color: #2563c7;
+    }
+
+    .badge-checked {
+      font-size: 11px;
+      background: #fee2e2;
+      color: #dc2626;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+
+    .check-btn {
+      width: 100%;
+      padding: 15px;
+      background: #2563c7;
+      color: white;
+      border: none;
+      border-radius: 11px;
+      font-size: 15px;
+      font-weight: bold;
+      margin-top: 18px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .check-btn:hover:not(:disabled) {
+      background: #1d4ed8;
+    }
+
+    .check-btn:disabled {
+      opacity: .5;
+      cursor: not-allowed;
+    }
+
+    .status {
+      text-align: center;
+      font-size: 13px;
+      color: #778396;
+      margin-top: 15px;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 27, 45, .65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-box {
+      background: white;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 18px;
+      padding: 30px 23px;
+      text-align: center;
+      box-shadow: 0 15px 50px rgba(0,0,0,.2);
+    }
+
+    .warning-icon {
+      font-size: 45px;
+      margin-bottom: 15px;
+    }
+
+    .modal-box h3 {
+      margin: 0 0 12px;
+      font-size: 19px;
+    }
+
+    .modal-box p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #778396;
+    }
+
+    .modal-btn {
+      margin-top: 15px;
+      padding: 12px 25px;
+      border: none;
+      background: #2563c7;
+      color: white;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+
+    .success, .blocked-box {
+      text-align: center;
+      padding: 20px 0;
+      display: none;
+    }
+
+    .success-icon {
+      font-size: 55px;
+      color: #16a36a;
+      margin-bottom: 15px;
+    }
+
+    .blocked-icon {
+      font-size: 55px;
+      color: #dc2626;
+      margin-bottom: 15px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 45px 10px;
+      color: #718096;
+      font-size: 14px;
+    }
+
+    .spinner {
+      width: 35px;
+      height: 35px;
+      border: 4px solid #e3eaf3;
+      border-top-color: #2563c7;
+      border-radius: 50%;
+      margin: 0 auto 15px;
+      animation: spin .8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: #a0a9b5;
+      margin-top: 20px;
+    }
+
+    #attendanceForm {
+      display: none;
+    }
+
+    /* --- ALERT ELEGAN --- */
+    .elegant-alert-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 27, 45, 0.55);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 999;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0.25s ease;
+    }
+
+    .elegant-alert-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .elegant-alert-box {
+      background: #ffffff;
+      width: 100%;
+      max-width: 340px;
+      border-radius: 20px;
+      padding: 28px 24px 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(15, 27, 45, 0.22);
+      transform: scale(0.92) translateY(10px);
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .elegant-alert-overlay.show .elegant-alert-box {
+      transform: scale(1) translateY(0);
+    }
+
+    .elegant-alert-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .elegant-alert-icon.warning {
+      background: #fef3c7;
+      color: #d97706;
+    }
+
+    .elegant-alert-icon.error {
+      background: #fee2e2;
+      color: #dc2626;
+    }
+
+    .elegant-alert-box h3 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #1e293b;
+    }
+
+    .elegant-alert-box p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #64748b;
+    }
+
+    .elegant-alert-btn {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      background: #2563c7;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .elegant-alert-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .elegant-alert-btn:active {
+      transform: scale(0.98);
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="card">
+
+    <div class="header">
+      <div class="logo">📋</div>
+      <h4>Konfirmasi Kehadiran</h4>
+      <h3>Tasyakuran dan Do'a Bersama</h3>
+    </div>
+
+    <!-- LOADING GPS & DATA -->
+    <div id="loading" class="loading">
+      <div class="spinner"></div>
+      <span id="loadingText">Memuat data &amp; lokasi...</span>
+    </div>
+
+    <!-- FORM ABSENSI -->
+    <div id="attendanceForm">
+
+      <div style="
+        background:#eaf8f1;
+        padding:12px;
+        border-radius:10px;
+        font-size:12px;
+        color:#168354;
+        margin-bottom:22px;
+        text-align:center;
+      ">
+        Sepertinya kami melihat Anda...
+      </div>
+
+      <label for="name">Pilih Nama Anda</label>
+      <div class="autocomplete-wrapper">
+        <input
+          type="text"
+          id="name"
+          placeholder="Ketik huruf awal nama Anda..."
+          autocomplete="off"
+        >
+        <div id="suggestionsList" class="suggestions-list"></div>
+      </div>
+
+      <button
+        id="submitBtn"
+        class="check-btn"
+        onclick="checkIn()">
+        Saya Hadir
+      </button>
+
+      <div id="status" class="status"></div>
+
+    </div>
+
+    <!-- BERHASIL -->
+    <div id="success" class="success">
+      <div class="success-icon">✓</div>
+      <h3>Konfirmasi Berhasil!</h3>
+      <p class="subtitle">
+        Terima kasih
+      </p>
+      <p id="successName" style="font-weight:bold; color:#263445; font-size:16px; margin-top:12px;"></p>
+    </div>
+
+    <!-- PERANGKAT SUDAH TERPAKAI -->
+    <div id="blockedDevice" class="blocked-box">
+      <div class="blocked-icon">🚫</div>
+      <h4>Maaf, perangkat Anda sudah terdaftar</h4>
+      <p class="subtitle">
+        Hubungi panitia jika menemui kendala.
+      </p>
+      <p id="blockedName" style="font-weight:bold; color:#263445; font-size:14px; margin-top:12px;"></p>
+    </div>
+
+  </div>
+
+  <div class="footer">
+    2026
+  </div>
+
+</div>
+
+<!-- MODAL PERINGATAN -->
+<div id="warningModal" class="modal">
+  <div class="modal-box">
+    <div class="warning-icon">⚠️</div>
+
+    <h3 id="warningTitle">Peringatan</h3>
+
+    <p id="warningMessage">
+      Terjadi kesalahan.
+    </p>
+
+    <button class="modal-btn" onclick="closeWarning()">
+      Mengerti
+    </button>
+  </div>
+</div>
+
+<!-- ALERT ELEGAN -->
+<div id="elegantAlert" class="elegant-alert-overlay" onclick="if(event.target === this) closeElegantAlert()">
+  <div class="elegant-alert-box" role="alertdialog" aria-modal="true" aria-labelledby="elegantAlertTitle" aria-describedby="elegantAlertMessage">
+    <div id="elegantAlertIcon" class="elegant-alert-icon warning"></div>
+    <h3 id="elegantAlertTitle">Perhatian</h3>
+    <p id="elegantAlertMessage"></p>
+    <button type="button" class="elegant-alert-btn" onclick="closeElegantAlert()">
+      Mengerti
+    </button>
+  </div>
+</div>
+
+<script>
+// =========================================================================
+// GANTI URL DI BAWAH INI DENGAN URL WEB APP GOOGLE APPS SCRIPT ANDA (/exec)
+// =========================================================================
+const API_URL = 'https://script.google.com/macros/s/AKfycbzHH3cCE5-HbpzTx-Az-aDv42sLuSQaG4QrLExNck-nIBX6P3tPIY-S5_ecCiWbTeWe/exec';
+
+// Kunci penyimpanan lokal untuk mengunci 1 perangkat = 1 check-in
+const STORAGE_DEVICE_ID = 'dies64_device_id';
+const STORAGE_DEVICE_LOCKED = 'dies64_device_locked';
+const STORAGE_CHECKED_NAME = 'dies64_checked_in_name';
+
+let userLatitude = null;
+let userLongitude = null;
+let eventConfig = null;
+
+let masterNames = [];
+let checkedInNames = [];
+let selectedValidName = null;
+
+const nameInput = document.getElementById('name');
+const suggestionsList = document.getElementById('suggestionsList');
+const submitBtn = document.getElementById('submitBtn');
+
+// --- HELPER KOMUNIKASI API KE GOOGLE APPS SCRIPT ---
+async function apiGetInitData(deviceId) {
+  const url = API_URL + '?action=init&deviceId=' + encodeURIComponent(deviceId);
+  const response = await fetch(url, {
+    method: 'GET',
+    redirect: 'follow'
+  });
+
+  if (!response.ok) {
+    throw new Error('Gagal terhubung ke server (HTTP ' + response.status + ').');
+  }
+
+  const json = await response.json();
+  if (!json.ok) {
+    throw new Error(json.error || 'Terjadi kesalahan saat memuat data.');
+  }
+
+  return json.data;
+}
+
+async function apiSubmitAttendance(payload) {
+  // Menggunakan text/plain agar browser tidak mengirim preflight OPTIONS (CORS)
+  const response = await fetch(API_URL, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: {
+      'Content-Type': 'text/plain;charset=utf-8'
+    },
+    body: JSON.stringify({
+      action: 'submit',
+      name: payload.name,
+      latitude: payload.latitude,
+      longitude: payload.longitude,
+      deviceId: payload.deviceId
+    })
+  });
+
+  if (!response.ok) {
+    throw new Error('Gagal mengirim data ke server (HTTP ' + response.status + ').');
+  }
+
+  const json = await response.json();
+  if (!json.ok) {
+    throw new Error(json.error || 'Gagal mencatat kehadiran.');
+  }
+
+  return json.data;
+}
+
+// --- HELPER STORAGE & COOKIE (GANDA AGAR LEBIH SULIT DIHAPUS) ---
+function setCookie(name, value, days) {
+  const expires = new Date(Date.now() + days * 864e5).toUTCString();
+  document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires + '; path=/; SameSite=Lax';
+}
+
+function getCookie(name) {
+  const match = document.cookie.match(new RegExp('(^| )' + name + '=([^;]+)'));
+  return match ? decodeURIComponent(match[2]) : null;
+}
+
+// Membuat atau mengambil ID unik perangkat
+function getOrCreateDeviceId() {
+  let devId = null;
+  try {
+    devId = localStorage.getItem(STORAGE_DEVICE_ID);
+  } catch (e) {}
+
+  if (!devId) {
+    devId = getCookie(STORAGE_DEVICE_ID);
+  }
+
+  if (!devId) {
+    const randomPart = Math.random().toString(36).substring(2, 10);
+    const timePart = Date.now().toString(36);
+    devId = 'DEV-' + timePart + '-' + randomPart;
+  }
+
+  try {
+    localStorage.setItem(STORAGE_DEVICE_ID, devId);
+  } catch (e) {}
+  setCookie(STORAGE_DEVICE_ID, devId, 7);
+
+  return devId;
+}
+
+// Menandai perangkat ini sudah selesai check-in
+function lockDeviceLocally(checkedName) {
+  try {
+    localStorage.setItem(STORAGE_DEVICE_LOCKED, '1');
+    if (checkedName) {
+      localStorage.setItem(STORAGE_CHECKED_NAME, checkedName);
+    }
+  } catch (e) {}
+
+  setCookie(STORAGE_DEVICE_LOCKED, '1', 7);
+  if (checkedName) {
+    setCookie(STORAGE_CHECKED_NAME, checkedName, 7);
+  }
+}
+
+function isDeviceLockedLocally() {
+  let locked = false;
+  try {
+    locked = localStorage.getItem(STORAGE_DEVICE_LOCKED) === '1' ||
+             Boolean(localStorage.getItem(STORAGE_CHECKED_NAME));
+  } catch (e) {}
+
+  if (!locked) {
+    locked = getCookie(STORAGE_DEVICE_LOCKED) === '1' ||
+             Boolean(getCookie(STORAGE_CHECKED_NAME));
+  }
+  return locked;
+}
+
+function getLocalCheckedName() {
+  let savedName = null;
+  try {
+    savedName = localStorage.getItem(STORAGE_CHECKED_NAME);
+  } catch (e) {}
+
+  if (!savedName) {
+    savedName = getCookie(STORAGE_CHECKED_NAME);
+  }
+  return savedName || '';
+}
+
+// --- LOGIKA AUTOCOMPLETE DROPDOWN & VALIDASI DUPLIKAT ---
+nameInput.addEventListener('input', function() {
+  const query = this.value.trim();
+  selectedValidName = null;
+  submitBtn.disabled = false;
+
+  if (!query) {
+    suggestionsList.style.display = 'none';
+    return;
+  }
+
+  const filtered = masterNames.filter(item =>
+    item.toLowerCase().includes(query.toLowerCase())
+  );
+
+  renderSuggestions(filtered);
+
+  const exactMatch = masterNames.find(item => item.toLowerCase() === query.toLowerCase());
+  if (exactMatch) {
+    handleNameSelection(exactMatch, false);
+  }
+});
+
+nameInput.addEventListener('focus', function() {
+  const query = this.value.trim();
+  if (query) {
+    const filtered = masterNames.filter(item =>
+      item.toLowerCase().includes(query.toLowerCase())
+    );
+    renderSuggestions(filtered);
+  }
+});
+
+document.addEventListener('click', function(e) {
+  if (!e.target.closest('.autocomplete-wrapper')) {
+    suggestionsList.style.display = 'none';
+  }
+});
+
+function renderSuggestions(list) {
+  suggestionsList.innerHTML = '';
+
+  if (list.length === 0) {
+    const emptyDiv = document.createElement('div');
+    emptyDiv.className = 'suggestion-item';
+    emptyDiv.style.color = '#9aa3af';
+    emptyDiv.style.cursor = 'default';
+    emptyDiv.innerText = 'Nama tidak ditemukan';
+    suggestionsList.appendChild(emptyDiv);
+    suggestionsList.style.display = 'block';
+    return;
+  }
+
+  list.slice(0, 30).forEach(name => {
+    const isCheckedIn = checkedInNames.includes(name.toLowerCase());
+    const div = document.createElement('div');
+    div.className = 'suggestion-item';
+
+    const spanName = document.createElement('span');
+    spanName.innerText = name;
+    div.appendChild(spanName);
+
+    if (isCheckedIn) {
+      const badge = document.createElement('span');
+      badge.className = 'badge-checked';
+      badge.innerText = 'Sudah Check-in';
+      div.appendChild(badge);
+    }
+
+    div.addEventListener('click', function() {
+      handleNameSelection(name, true);
+    });
+
+    suggestionsList.appendChild(div);
+  });
+
+  suggestionsList.style.display = 'block';
+}
+
+function handleNameSelection(name, closeDropdown) {
+  nameInput.value = name;
+  selectedValidName = name;
+
+  if (closeDropdown) {
+    suggestionsList.style.display = 'none';
+  }
+
+  if (checkedInNames.includes(name.toLowerCase())) {
+    submitBtn.disabled = true;
+    showWarning('Maaf anda sudah melakukan check in.', 'Sudah Check In');
+  } else {
+    submitBtn.disabled = false;
+  }
+}
+
+// --- HITUNG JARAK DI SISI KLIEN ---
+function calculateDistanceClient(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const toRad = value => value * Math.PI / 180;
+
+  const dLat = toRad(lat2 - lat1);
+  const dLon = toRad(lon2 - lon1);
+
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toRad(lat1)) *
+    Math.cos(toRad(lat2)) *
+    Math.sin(dLon / 2) ** 2;
+
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+function showBlockedScreen(previousName) {
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('attendanceForm').style.display = 'none';
+  if (previousName) {
+    document.getElementById('blockedName').innerText = 'Tercatat atas nama: ' + previousName;
+  }
+  document.getElementById('blockedDevice').style.display = 'block';
+}
+
+// --- INISIALISASI APLIKASI ---
+function initApp() {
+  if (!API_URL || API_URL.includes('PASTE_URL_WEB_APP')) {
+    document.getElementById('loading').style.display = 'none';
+    showWarning('API_URL belum diisi pada file index.html.', 'Konfigurasi Belum Selesai');
+    return;
+  }
+
+  const deviceId = getOrCreateDeviceId();
+
+  // 1. Cek langsung di penyimpanan lokal HP sebelum memanggil server
+  if (isDeviceLockedLocally()) {
+    showBlockedScreen(getLocalCheckedName());
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    document.getElementById('loading').style.display = 'none';
+    showWarning(
+      'Browser Anda tidak mendukung GPS. Silakan gunakan browser lain.',
+      'GPS Tidak Didukung'
+    );
+    return;
+  }
+
+  let dataLoaded = false;
+  let gpsLoaded = false;
+
+  function tryShowForm() {
+    if (!dataLoaded || !gpsLoaded) return;
+
+    const distance = calculateDistanceClient(
+      eventConfig.eventLat,
+      eventConfig.eventLng,
+      userLatitude,
+      userLongitude
+    );
+
+    const roundedDistance = Math.round(distance * 10) / 10;
+
+    document.getElementById('loading').style.display = 'none';
+
+    if (distance <= eventConfig.maxDistance) {
+      document.getElementById('attendanceForm').style.display = 'block';
+    } else {
+      showWarning(
+        'Sepertinya anda tidak sedang berada di tempat acara. Jarak Anda sekitar ' +
+        roundedDistance + ' meter dari lokasi acara.',
+        'Lokasi Tidak Sesuai'
+      );
+    }
+  }
+
+  // 2. Ambil data server sekaligus verifikasi Device ID di server via fetch
+  apiGetInitData(deviceId)
+    .then(function(data) {
+      if (data.deviceAlreadyUsed) {
+        lockDeviceLocally('');
+        showBlockedScreen('');
+        return;
+      }
+
+      masterNames = data.names || [];
+      checkedInNames = data.checkedInNames || [];
+      eventConfig = data.config;
+      dataLoaded = true;
+      tryShowForm();
+    })
+    .catch(function(error) {
+      document.getElementById('loading').style.display = 'none';
+      showWarning(error.message || 'Gagal memuat data dari server.', 'Gagal Memuat Data');
+    });
+
+  // 3. Ambil koordinat GPS secara paralel
+  navigator.geolocation.getCurrentPosition(
+    function(position) {
+      userLatitude = position.coords.latitude;
+      userLongitude = position.coords.longitude;
+      gpsLoaded = true;
+      tryShowForm();
+    },
+    function(error) {
+      let message = 'Tidak dapat mengakses lokasi GPS Anda.';
+
+      if (error.code === 1) {
+        message = 'Silakan izinkan akses lokasi GPS pada HP Anda.';
+      } else if (error.code === 2) {
+        message = 'Lokasi GPS tidak berhasil ditemukan.';
+      } else if (error.code === 3) {
+        message = 'Waktu pencarian GPS habis. Silakan muat ulang halaman.';
+      }
+
+      document.getElementById('loading').style.display = 'none';
+      showWarning(message, 'Akses GPS Gagal');
+    },
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 10000
+    }
+  );
+}
+
+function showWarning(message, title = 'Peringatan') {
+  document.getElementById('warningTitle').innerText = title;
+  document.getElementById('warningMessage').innerText = message;
+  document.getElementById('warningModal').classList.add('show');
+}
+
+function closeWarning() {
+  document.getElementById('warningModal').classList.remove('show');
+}
+
+// --- ALERT ELEGAN ---
+function showElegantAlert(message, title = 'Perhatian', type = 'warning') {
+  const overlay = document.getElementById('elegantAlert');
+  const iconEl = document.getElementById('elegantAlertIcon');
+  const titleEl = document.getElementById('elegantAlertTitle');
+  const messageEl = document.getElementById('elegantAlertMessage');
+
+  titleEl.innerText = title;
+  messageEl.innerText = message;
+
+  iconEl.className = 'elegant-alert-icon ' + (type === 'error' ? 'error' : 'warning');
+
+  if (type === 'error') {
+    iconEl.innerHTML =
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="10"></circle>' +
+        '<line x1="15" y1="9" x2="9" y2="15"></line>' +
+        '<line x1="9" y1="9" x2="15" y2="15"></line>' +
+      '</svg>';
+  } else {
+    iconEl.innerHTML =
+      '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">' +
+        '<circle cx="12" cy="12" r="10"></circle>' +
+        '<line x1="12" y1="8" x2="12" y2="12"></line>' +
+        '<line x1="12" y1="16" x2="12.01" y2="16"></line>' +
+      '</svg>';
+  }
+
+  overlay.classList.add('show');
+}
+
+function closeElegantAlert() {
+  document.getElementById('elegantAlert').classList.remove('show');
+}
+
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') {
+    closeElegantAlert();
+  }
+});
+
+// Proses check-in via fetch POST
+async function checkIn() {
+  const typedName = nameInput.value.trim();
+
+  if (!typedName) {
+    showElegantAlert('Silakan ketik dan pilih nama lengkap Anda.', 'Nama Belum Diisi', 'warning');
+    return;
+  }
+
+  const matchedName = masterNames.find(
+    n => n.toLowerCase() === typedName.toLowerCase()
+  );
+
+  if (!matchedName) {
+    showElegantAlert('Nama tidak valid. Silakan pilih nama dari daftar saran yang muncul.', 'Nama Tidak Valid', 'error');
+    return;
+  }
+
+  if (checkedInNames.includes(matchedName.toLowerCase())) {
+    showWarning('Maaf anda sudah melakukan check in.', 'Sudah Check In');
+    return;
+  }
+
+  if (userLatitude === null || userLongitude === null) {
+    showElegantAlert('Lokasi GPS belum tervalidasi.', 'Lokasi Belum Siap', 'warning');
+    return;
+  }
+
+  const status = document.getElementById('status');
+  const deviceId = getOrCreateDeviceId();
+
+  submitBtn.disabled = true;
+  submitBtn.innerText = 'Memproses...';
+  status.innerText = 'Sedang mencatat kehadiran...';
+
+  try {
+    const result = await apiSubmitAttendance({
+      name: matchedName,
+      latitude: userLatitude,
+      longitude: userLongitude,
+      deviceId: deviceId
+    });
+
+    if (result.deviceUsed) {
+      lockDeviceLocally('');
+      showBlockedScreen('');
+      return;
+    }
+
+    if (result.alreadyCheckedIn) {
+      submitBtn.disabled = true;
+      submitBtn.innerText = 'Saya Hadir';
+      status.innerText = '';
+      checkedInNames.push(matchedName.toLowerCase());
+      showWarning('Maaf anda sudah melakukan check in.', 'Sudah Check In');
+      return;
+    }
+
+    // Kunci perangkat ini setelah berhasil check-in
+    lockDeviceLocally(result.name);
+
+    document.getElementById('attendanceForm').style.display = 'none';
+    document.getElementById('successName').innerText = result.name;
+    document.getElementById('success').style.display = 'block';
+  } catch (error) {
+    submitBtn.disabled = false;
+    submitBtn.innerText = 'Saya Hadir';
+    status.innerText = error.message || 'Gagal mencatat kehadiran.';
+  }
+}
+
+window.addEventListener('load', initApp);
+</script>
+
+</body>
+</html>
