@@ -925,7 +925,7 @@ async function checkIn() {
 
   submitBtn.disabled = true;
   submitBtn.innerText = 'Checking in...';
-  status.innerText = 'Sedang mencatat kehadiran...';
+  status.innerText = '';
 
   try {
     const result = await apiSubmitAttendance({
