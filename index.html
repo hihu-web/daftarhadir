@@ -372,7 +372,7 @@
     <!-- LOADING GPS & DATA -->
     <div id="loading" class="loading">
       <div class="spinner"></div>
-      <span id="loadingText">Memuat data &amp; lokasi...</span>
+      <span id="loadingText"></span>
     </div>
 
     <!-- FORM ABSENSI -->
@@ -924,7 +924,7 @@ async function checkIn() {
   const deviceId = getOrCreateDeviceId();
 
   submitBtn.disabled = true;
-  submitBtn.innerText = 'Memproses...';
+  submitBtn.innerText = 'Checking in...';
   status.innerText = 'Sedang mencatat kehadiran...';
 
   try {
